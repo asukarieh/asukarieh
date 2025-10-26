@@ -1,0 +1,23 @@
+filebeat.inputs:
+  - type: log
+    enabled: true
+    paths:
+      - C:\\inetpub\\logs\\LogFiles\\W3SVC*\\*.log
+    fields:
+      site: "{{SITE_NAME}}"
+      server_name: "{{SERVER_NAME}}"
+    fields_under_root: true
+    encoding: utf-8
+    ignore_older: 72h
+    clean_removed: true
+
+processors:
+  - add_host_metadata: ~
+  - add_locale: ~
+
+logging.level: info
+
+output.logstash:
+  hosts: ["{{LOGSTASH_HOST}}:{{LOGSTASH_PORT}}"]
+  ssl.enabled: false
+  #ssl.verification_mode: none

@@ -1,0 +1,13 @@
+cluster.name: iis-cloudflare-analytics
+node.name: opensearch-node1
+path.data: /usr/share/opensearch/data
+path.logs: /usr/share/opensearch/logs
+network.host: 0.0.0.0
+http.port: 9200
+# Security plugin disabled for lab use; see README to re-enable with TLS.
+plugins.security.disabled: true
+
+# Reduce disk watermarks for single-node lab usage.
+cluster.routing.allocation.disk.watermark.low: 85%
+cluster.routing.allocation.disk.watermark.high: 90%
+cluster.routing.allocation.disk.watermark.flood_stage: 95%

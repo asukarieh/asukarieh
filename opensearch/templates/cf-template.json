@@ -1,0 +1,84 @@
+{
+  "index_patterns": ["cf-logs-*"] ,
+  "priority": 200,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "refresh_interval": "30s"
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "@timestamp": {"type": "date"},
+        "client": {
+          "properties": {
+            "ip": {"type": "ip"}
+          }
+        },
+        "edge": {
+          "properties": {
+            "response": {
+              "properties": {
+                "status_code": {"type": "integer"},
+                "bytes": {"type": "long"}
+              }
+            },
+            "ray_id": {"type": "keyword"},
+            "pathing": {
+              "properties": {
+                "src": {"type": "keyword"},
+                "op": {"type": "keyword"}
+              }
+            }
+          }
+        },
+        "origin": {
+          "properties": {
+            "ip": {"type": "ip"}
+          }
+        },
+        "http": {
+          "properties": {
+            "request": {
+              "properties": {
+                "method": {"type": "keyword"}
+              }
+            }
+          }
+        },
+        "url": {
+          "properties": {
+            "path": {"type": "keyword"},
+            "query": {"type": "keyword"},
+            "domain": {"type": "keyword"},
+            "full": {"type": "keyword"}
+          }
+        },
+        "user_agent": {
+          "properties": {
+            "original": {"type": "keyword"}
+          }
+        },
+        "cf": {
+          "properties": {
+            "cache_status": {"type": "keyword"},
+            "waf_action": {"type": "keyword"},
+            "bot_score": {"type": "integer"}
+          }
+        },
+        "event": {
+          "properties": {
+            "dataset": {"type": "keyword"},
+            "duration": {"type": "long"},
+            "outcome": {"type": "keyword"}
+          }
+        },
+        "tags": {"type": "keyword"}
+      }
+    }
+  },
+  "_meta": {
+    "description": "Template for Cloudflare HTTP request logs"
+  }
+}

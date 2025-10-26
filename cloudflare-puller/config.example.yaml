@@ -1,0 +1,6 @@
+# Optional configuration file for advanced zone mapping.
+zones:
+  - id: 1234567890abcdef1234567890abcdef
+    name: example.com
+  - id: fedcba0987654321fedcba0987654321
+    name: api.example.com

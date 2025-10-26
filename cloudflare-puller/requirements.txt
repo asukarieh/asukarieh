@@ -1,0 +1,18 @@
+requests==2.31.0 \
+    --hash=sha256:58cd2187dcf0239b1ebf6f1d403a0d9c0f4f3a839a5cb7e3b8f4cf5b6ef8e3ef \
+    --hash=sha256:942c5a7585d21b36038d96bdaedb2dffb5b4b0d3f6d3c9f0a6f3d1063f4042d4
+python-dateutil==2.9.0.post0 \
+    --hash=sha256:1babf7d6ca7a0b984d4e2b573b3c93d5b031f561fa4ab17c9b0ce3f4bf07c131 \
+    --hash=sha256:7e6584c74aeed623791615e26efd690f29817a27c73085b86e4f1be7ab5413e8
+tenacity==8.2.3 \
+    --hash=sha256:39f1c7b5b5b8c3d0f7a93cebf2ad7d9c41714f7a64de79539fce15f1ff8eaf0b \
+    --hash=sha256:15cce80f06c03ec5a1f200234a7e280e983a3b3a5f9ebc2d63d1119014f95b15
+PyYAML==6.0.1 \
+    --hash=sha256:fd1a1c3c4f9a3e7f9bf0a1d21dbb0a4cbcbc4141f24fe9d3b2f0b98e2ce42928 \
+    --hash=sha256:2cd5df3e2059b6f278f2fb27046af0790e90a0d2ad8ef9d36dbe7c728fc7ddcf
+python-json-logger==2.0.7 \
+    --hash=sha256:743808c6c36d6510c655e1f085a243c8a3c6f0d6c9f9248c6f0dfe4b67c1c6e2 \
+    --hash=sha256:5045625aab43c7d0d3a5d1b4a1c466943d1b0fe03a93d2ad8d9fdd7c92c605f7
+pytest==8.2.1 \
+    --hash=sha256:a9e5b5c50d0c759cea90c0c0d5857a1f5aaecf66da68c249c090e64c7f3d04fb \
+    --hash=sha256:30c3b55f1c28eb31c044edbdc89b6aa0b4ecb63bf882e480d4b80ad88961e6d8

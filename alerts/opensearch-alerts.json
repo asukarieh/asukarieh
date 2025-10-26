@@ -1,0 +1,280 @@
+[
+  {
+    "monitor": {
+      "name": "Traffic Spike",
+      "type": "query_level",
+      "enabled": true,
+      "schedule": {"period": {"interval": 1, "unit": "MINUTES"}},
+      "inputs": [
+        {
+          "search": {
+            "indices": ["iis-logs-*", "cf-logs-*"] ,
+            "query": {
+              "size": 0,
+              "query": {
+                "range": {
+                  "@timestamp": {
+                    "gte": "{{period_start}}",
+                    "lte": "{{period_end}}"
+                  }
+                }
+              },
+              "aggs": {
+                "by_site": {
+                  "terms": {"field": "url.domain.keyword", "missing": "unknown"},
+                  "aggs": {
+                    "per_minute": {
+                      "value_count": {"field": "@timestamp"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "name": "Traffic Spike Trigger",
+          "severity": "1",
+          "condition": {
+            "script": {
+              "source": "return ctx.results[0].aggregations.by_site.buckets.stream().anyMatch(b -> b.per_minute.value > params.threshold);",
+              "lang": "painless",
+              "params": {"threshold": "${ALERT_TRAFFIC_SPIKE_PER_MINUTE}"}
+            }
+          },
+          "actions": [
+            {
+              "name": "Traffic Spike Notification",
+              "destination_id": "__REPLACE_WITH_DESTINATION__",
+              "message_template": {
+                "source": "Traffic spike detected by {{ctx.monitor.name}}. Review latest aggregation buckets for affected sites."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "monitor": {
+      "name": "403/429 Surge",
+      "type": "query_level",
+      "enabled": true,
+      "schedule": {"period": {"interval": 2, "unit": "MINUTES"}},
+      "inputs": [
+        {
+          "search": {
+            "indices": ["cf-logs-*"],
+            "query": {
+              "size": 0,
+              "query": {
+                "range": {
+                  "@timestamp": {
+                    "gte": "{{period_start}}",
+                    "lte": "{{period_end}}"
+                  }
+                }
+              },
+              "aggs": {
+                "total": {"value_count": {"field": "@timestamp"}},
+                "errors": {
+                  "filter": {
+                    "terms": {"edge.response.status_code": [403, 429]}
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "name": "Edge 403429 Surge",
+          "severity": "2",
+          "condition": {
+            "script": {
+              "source": "double total = ctx.results[0].aggregations.total.value; double errors = ctx.results[0].aggregations.errors.doc_count; return total > 0 && (errors / total * 100) > params.threshold;",
+              "lang": "painless",
+              "params": {"threshold": "${ALERT_ERROR_PERCENT_THRESHOLD}"}
+            }
+          },
+          "actions": [
+            {
+              "name": "Error Surge Notification",
+              "destination_id": "__REPLACE_WITH_DESTINATION__",
+              "message_template": {
+                "source": "Cloudflare 403/429 surge above threshold"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "monitor": {
+      "name": "5xx Surge",
+      "type": "query_level",
+      "enabled": true,
+      "schedule": {"period": {"interval": 1, "unit": "MINUTES"}},
+      "inputs": [
+        {
+          "search": {
+            "indices": ["iis-logs-*"] ,
+            "query": {
+              "size": 0,
+              "query": {
+                "range": {
+                  "@timestamp": {
+                    "gte": "{{period_start}}",
+                    "lte": "{{period_end}}"
+                  }
+                }
+              },
+              "aggs": {
+                "total": {"value_count": {"field": "@timestamp"}},
+                "errors": {
+                  "filter": {
+                    "range": {"http.response.status_code": {"gte": 500}}
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "name": "5xx Rate",
+          "severity": "1",
+          "condition": {
+            "script": {
+              "source": "double total = ctx.results[0].aggregations.total.value; double errors = ctx.results[0].aggregations.errors.doc_count; return total > 0 && (errors / total * 100) > params.threshold;",
+              "lang": "painless",
+              "params": {"threshold": "${ALERT_ERROR_PERCENT_THRESHOLD}"}
+            }
+          },
+          "actions": [
+            {
+              "name": "5xx Surge Notification",
+              "destination_id": "__REPLACE_WITH_DESTINATION__",
+              "message_template": {
+                "source": "Origin 5xx rate exceeded threshold"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "monitor": {
+      "name": "Bot Score Spike",
+      "type": "query_level",
+      "enabled": true,
+      "schedule": {"period": {"interval": 5, "unit": "MINUTES"}},
+      "inputs": [
+        {
+          "search": {
+            "indices": ["cf-logs-*"] ,
+            "query": {
+              "size": 0,
+              "query": {
+                "range": {
+                  "@timestamp": {
+                    "gte": "{{period_start}}",
+                    "lte": "{{period_end}}"
+                  }
+                }
+              },
+              "aggs": {
+                "avg_score": {"avg": {"field": "cf.bot_score"}},
+                "req_count": {"value_count": {"field": "@timestamp"}}
+              }
+            }
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "name": "Bot Score Threshold",
+          "severity": "3",
+          "condition": {
+            "script": {
+              "source": "double avg = ctx.results[0].aggregations.avg_score.value; double count = ctx.results[0].aggregations.req_count.value; return count > params.floor && avg > params.threshold;",
+              "lang": "painless",
+              "params": {"threshold": "${ALERT_BOT_SCORE_THRESHOLD}", "floor": 100}
+            }
+          },
+          "actions": [
+            {
+              "name": "Bot Spike Notification",
+              "destination_id": "__REPLACE_WITH_DESTINATION__",
+              "message_template": {
+                "source": "Bot score spike detected"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "monitor": {
+      "name": "Single IP Burst",
+      "type": "query_level",
+      "enabled": true,
+      "schedule": {"period": {"interval": 1, "unit": "MINUTES"}},
+      "inputs": [
+        {
+          "search": {
+            "indices": ["cf-logs-*"] ,
+            "query": {
+              "size": 0,
+              "query": {
+                "range": {
+                  "@timestamp": {
+                    "gte": "{{period_start}}",
+                    "lte": "{{period_end}}"
+                  }
+                }
+              },
+              "aggs": {
+                "by_ip": {
+                  "terms": {"field": "client.ip", "size": 5},
+                  "aggs": {
+                    "unique_paths": {"cardinality": {"field": "url.path.keyword"}}
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "triggers": [
+        {
+          "name": "IP Burst Trigger",
+          "severity": "2",
+          "condition": {
+            "script": {
+              "source": "return ctx.results[0].aggregations.by_ip.buckets.stream().anyMatch(b -> b.unique_paths.value > params.threshold);",
+              "lang": "painless",
+              "params": {"threshold": "${ALERT_SINGLE_IP_PATH_THRESHOLD}"}
+            }
+          },
+          "actions": [
+            {
+              "name": "IP Burst Notification",
+              "destination_id": "__REPLACE_WITH_DESTINATION__",
+              "message_template": {
+                "source": "Single IP burst detected"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+]

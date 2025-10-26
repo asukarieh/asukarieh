@@ -1,0 +1,17 @@
+[Unit]
+Description=Cloudflare Logpull -> Logstash forwarder
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/default/cloudflare-puller
+WorkingDirectory=/opt/cloudflare-puller
+ExecStart=/usr/bin/python3 /opt/cloudflare-puller/app.py
+Restart=always
+RestartSec=10
+User=cloudflare
+Group=cloudflare
+
+[Install]
+WantedBy=multi-user.target
